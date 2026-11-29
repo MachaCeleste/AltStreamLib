@@ -243,6 +243,34 @@ namespace AltStreamLib.Utils
                 throw;
             }
         }
+
+        internal async Task<bool> SendDeleteRequestAsync<TRequest>(string endpoint, TRequest payload)
+        {
+            try
+            {
+                using var content = SerializePaload(payload);
+                var request = new HttpRequestMessage
+                {
+                    Method = HttpMethod.Delete,
+                    RequestUri = new Uri(Client.BaseAddress, endpoint),
+                    Content = content
+                };
+                using var response = await Client.SendAsync(request);
+                response.EnsureSuccessStatusCode();
+
+                return true;
+            }
+            catch (HttpRequestException ex)
+            {
+                Logger.Singleton?.Log(LogLevel.Error, ex.Message, ex);
+                return false;
+            }
+            catch (Exception ex)
+            {
+                Logger.Singleton?.Log(LogLevel.Error, ex.Message, ex);
+                throw;
+            }
+        }
         #endregion
 
         #region Helpers

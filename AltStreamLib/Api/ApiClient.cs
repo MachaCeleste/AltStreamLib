@@ -187,7 +187,7 @@ namespace AltStreamLib.Api
         {
             if (HttpManager.Singleton is not null)
             {
-                string limitRes = limit > -1 ? $"&limit={limit}" : string.Empty;
+                string limitRes = limit > 0 ? $"&limit={limit}" : string.Empty;
                 var res = await HttpManager.Singleton.SendGetRequestAsync<RecentGamesResponse>($"live/game/recent?channel={channelName}{limitRes}");
                 if (res != null)
                     return res.Games;
@@ -228,7 +228,7 @@ namespace AltStreamLib.Api
         {
             if (HttpManager.Singleton is null) return null;
             string statusRes = status is not RedemptionStatus.None ? $"&status={status.ToString().ToLower()}" : string.Empty;
-            string limitRes = limit > -1 ? $"&limit={limit}" : string.Empty;
+            string limitRes = limit > 0 ? $"&limit={limit}" : string.Empty;
             return await HttpManager.Singleton.SendGetRequestAsync<RedemptionsResponse>($"v2/rewards/redemptions?channel={channelName}{limitRes}");
         }
 
@@ -241,6 +241,22 @@ namespace AltStreamLib.Api
         {
             if (HttpManager.Singleton is null) return null;
             return await HttpManager.Singleton.SendGetRequestAsync<ModResponse>($"chat/mod?channel={channelName}");
+        }
+
+        /// <summary>
+        /// Get the <see cref="PinnedMessage"/> for given <paramref name="channelName"/>
+        /// </summary>
+        /// <param name="channelName"></param>
+        /// <returns><see cref="PinnedMessage"/> or null</returns>
+        public async Task<PinnedMessage?> GetPinnedMessageAsync(string channelName)
+        {
+            if (HttpManager.Singleton is not null)
+            {
+                var res = await HttpManager.Singleton.SendGetRequestAsync<PinResponse>($"chat/pin?channel={channelName}");
+                if (res != null)
+                    return res.Pinned;
+            }
+            return null;
         }
 
         /// <summary>
@@ -264,7 +280,7 @@ namespace AltStreamLib.Api
         public async Task<ActivityResponse?> GetActivityAsync(int limit = -1)
         {
             if (Session is null || HttpManager.Singleton is null) return null;
-            string limitRes = limit > -1 ? $"&limit={limit}" : string.Empty;
+            string limitRes = limit > 0 ? $"&limit={limit}" : string.Empty;
             return await HttpManager.Singleton.SendGetRequestAsync<ActivityResponse>($"activity?channel={Session.User.Username}{limitRes}");
         }
 
@@ -277,6 +293,42 @@ namespace AltStreamLib.Api
         {
             if (Session is null || HttpManager.Singleton is null) return null;
             return await HttpManager.Singleton.SendGetRequestAsync<SubscribersResponse>($"user-settings/kofi-subscribers?channel={Session.User.Username}");
+        }
+
+        /// <summary>
+        /// Get a list of <see cref="ModLog"/> for given <paramref name="channelName"/>.
+        /// <para>Requires Auth and Moderator perms</para>
+        /// </summary>
+        /// <param name="channelName"></param>
+        /// <param name="limit">Optional limit to results</param>
+        /// <returns>List of <see cref="ModLog"/> or null</returns>
+        public async Task<List<ModLog>?> GetModLogsAsync(string channelName, int limit = -1)
+        {
+            if (Session is not null && HttpManager.Singleton is not null)
+            {
+                string limitRes = limit > 0 ? $"&limit={limit}" : string.Empty;
+                var res = await HttpManager.Singleton.SendGetRequestAsync<ModLogsResponse>($"chat/mod/logs?channel={channelName}{limitRes}");
+                if (res != null)
+                    return res.Logs;
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Get a list of <see cref="ChannelBan"/> for given <paramref name="channelName"/>.
+        /// <para>Requires Auth and Moderator perms</para>
+        /// </summary>
+        /// <param name="channelName"></param>
+        /// <returns>List of <see cref="ChannelBan"/> or null</returns>
+        public async Task<List<ChannelBan>?> GetBanListAsync(string channelName)
+        {
+            if (Session is not null && HttpManager.Singleton is not null)
+            {
+                var res = await HttpManager.Singleton.SendGetRequestAsync<BanListResponse>($"chat/ban/list?channel={channelName}");
+                if (res != null)
+                    return res.Bans;
+            }
+            return null;
         }
 
         /// <summary>
@@ -394,17 +446,70 @@ namespace AltStreamLib.Api
         }
 
         /// <summary>
-        /// Send a shoutout in given <paramref name="channel"/> for <paramref name="target"/>.
+        /// Send a shoutout in given <paramref name="channelName"/> for <paramref name="target"/>.
         /// </summary>
-        /// <param name="channel"></param>
+        /// <param name="channelName"></param>
         /// <param name="target"></param>
         /// <returns><see cref="RequestResponse"/> or null</returns>
-        public async Task<RequestResponse?> SendShoutoutAsync(string channel, string target)
+        public async Task<RequestResponse?> SendShoutoutAsync(string channelName, string target)
         {
             if (HttpManager.Singleton is not null)
             {
-                var shoutout = new ShoutoutRequest(channel, target);
+                var shoutout = new ShoutoutRequest(channelName, target);
                 return await HttpManager.Singleton.SendPostRequestAsync<ShoutoutRequest, RequestResponse>("shoutout", shoutout);
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Timeout a <paramref name="targetUsername"/> from given <paramref name="channelName"/> for <paramref name="durationMinutes"/>.
+        /// <para>Requires Auth and Moderator perms</para>
+        /// </summary>
+        /// <param name="channelName"></param>
+        /// <param name="durationMinutes"></param>
+        /// <param name="targetUsername"></param>
+        /// <returns><see cref="RequestResponse"/> or null</returns>
+        public async Task<RequestResponse?> TimeoutUserAsync(string channelName, int durationMinutes, string targetUsername)
+        {
+            if (Session is not null && HttpManager.Singleton is not null)
+            {
+                var timeout = new TimeoutRequest(channelName, durationMinutes, targetUsername);
+                return await HttpManager.Singleton.SendPostRequestAsync<TimeoutRequest, RequestResponse>("chat/ban", timeout);
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Ban a <paramref name="targetUsername"/> from given <paramref name="channelName"/>.
+        /// <para>Requires Auth and Moderator perms</para>
+        /// </summary>
+        /// <param name="channelName"></param>
+        /// <param name="targetUsername"></param>
+        /// <param name="modNote">Optional note for ban</param>
+        /// <returns><see cref="RequestResponse"/> or null</returns>
+        public async Task<RequestResponse?> BanUserAsync(string channelName, string targetUsername, string? modNote = null)
+        {
+            if (Session is not null && HttpManager.Singleton is not null)
+            {
+                var ban = new BanRequest(channelName, targetUsername, modNote);
+                return await HttpManager.Singleton.SendPostRequestAsync<BanRequest, RequestResponse>("chat/ban", ban);
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Pin a message in <paramref name="channelName"/> using <paramref name="messageId"/>.
+        /// <para>Requires Auth and Moderator perms</para>
+        /// </summary>
+        /// <param name="channelName"></param>
+        /// <param name="messageId"></param>
+        /// <returns><see cref="RequestResponse"/> or null</returns>
+        public async Task<RequestResponse?> PinMessageAsync(string channelName, string messageId)
+        {
+            if (Session is not null && HttpManager.Singleton is not null)
+            {
+                var pin = new PinMessageRequest(channelName, messageId);
+                return await HttpManager.Singleton.SendPostRequestAsync<PinMessageRequest, RequestResponse>("chat/pin", pin);
             }
             return null;
         }
@@ -518,6 +623,32 @@ namespace AltStreamLib.Api
             return false;
         }
 
+        public async Task<bool> ClearChatAsync(string channelName)
+        {
+            if (Session is not null && HttpManager.Singleton is not null)
+            {
+                var payload = new ChannelRequest(channelName);
+                return await HttpManager.Singleton.SendDeleteRequestAsync("chat", payload);
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Unpin the pinned message in <paramref name="channelName"/>.
+        /// <para>Requires Auth and Moderator perms</para>
+        /// </summary>
+        /// <param name="channelName"></param>
+        /// <returns>False if unsuccessful</returns>
+        public async Task<bool> UnpinMessageAsync(string channelName)
+        {
+            if (Session is not null && HttpManager.Singleton is not null)
+            {
+                var payload = new ChannelRequest(channelName);
+                return await HttpManager.Singleton.SendDeleteRequestAsync("chat/pin", payload);
+            }
+            return false;
+        }
+
         /// <summary>
         /// Delete message by <paramref name="messageId"/>.
         /// <para>Requires Auth</para>
@@ -538,8 +669,25 @@ namespace AltStreamLib.Api
         /// <returns>False if unsuccessful</returns>
         public async Task<bool> DeleteStreamGameAsync()
         {
+            if (_streamKey is not null && _streamKey.HasStreamKey is true && HttpManager.Singleton is not null)
+            {
+                var payload = new ClearGameRequest(Session!.User.Username, _streamKey.StreamKey);
+                return await HttpManager.Singleton.SendDeleteRequestAsync("live/game", payload);
+            }
+            return false;
+        }
+
+        /// <summary>
+        /// Unban <paramref name="targetUsername"/> from given <paramref name="channelName"/>.
+        /// <para>Requires Auth and Moderator perms</para>
+        /// </summary>
+        /// <param name="channelName"></param>
+        /// <param name="targetUsername"></param>
+        /// <returns>False if unsuccessful</returns>
+        public async Task<bool> UnbanUserAsync(string channelName, string targetUsername)
+        {
             if (Session is not null && HttpManager.Singleton is not null)
-                return await HttpManager.Singleton.SendDeleteRequestAsync("live/game");
+                return await HttpManager.Singleton.SendDeleteRequestAsync($"chat/ban?channel={channelName}&target={targetUsername}");
             return false;
         }
         #endregion
