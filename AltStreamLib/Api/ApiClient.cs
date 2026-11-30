@@ -51,10 +51,15 @@ namespace AltStreamLib.Api
         /// </summary>
         /// <param name="botToken"></param>
         /// <returns><see cref="BearerResponse"/> or null</returns>
-        public async Task<BearerResponse?> GetTokenBearerAsync(string botToken)
+        public async Task<Bearer?> GetTokenBearerAsync(string botToken)
         {
-            if (HttpManager.Singleton is null) return null;
-            return await HttpManager.Singleton.SendGetRequestAsync<BearerResponse>($"v2/auth/bot-token?token={botToken}");
+            if (HttpManager.Singleton is not null)
+            {
+                var res = await HttpManager.Singleton.SendGetRequestAsync<BearerResponse>($"v2/auth/bot-token?token={botToken}");
+                if (res != null)
+                    return res.Tokens[0];
+            }
+            return null;
         }
 
         /// <summary>
