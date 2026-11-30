@@ -34,114 +34,115 @@ namespace AltStreamLib.EventSub
         /// <summary>
         /// Called on SSE Client Connected
         /// </summary>
-        public event Action OnConnected;
+        public event Action? OnConnected;
 
         /// <summary>
         /// Called when SSE Client is in timeout but attempting reconnect
         /// </summary>
-        public event Action OnTimeout;
+        public event Action? OnTimeout;
 
         /// <summary>
         /// Called when SSE Client has stood down and cancels the CTS token
         /// </summary>
-        public event Action OnDisconnected;
+        public event Action? OnDisconnected;
 
         /// <summary>
         /// Called when a Message is received
         /// </summary>
-        public event Action<Data> OnMessageReceived;
+        public event Action<Data>? OnMessageReceived;
 
         /// <summary>
         /// Called when a Reply is received
         /// </summary>
-        public event Action<Data> OnReplyReceived;
+        public event Action<Data>? OnReplyReceived;
 
         /// <summary>
         /// Called when a MessageDeleted event is received
         /// </summary>
-        public event Action<Data> OnMessageDeleted;
+        public event Action<Data>? OnMessageDeleted;
 
         /// <summary>
         /// Called when a MessagePinned event is received
         /// </summary>
-        public event Action<Data> OnMessagePinned;
+        public event Action<Data>? OnMessagePinned;
 
         /// <summary>
         /// Called when a MessageUnpinned event is received
         /// </summary>
-        public event Action<Data> OnMessageUnPinned;
+        public event Action<Data>? OnMessageUnPinned;
 
         /// <summary>
         /// Called when a HighlightMessage event is received
         /// </summary>
-        public event Action<Data> OnHighlightReceived;
+        public event Action<Data>? OnHighlightReceived;
 
         /// <summary>
         /// Called when a Redemption event is received
         /// </summary>
-        public event Action<Data> OnRedemptionReceived;
+        public event Action<Data>? OnRedemptionReceived;
 
         /// <summary>
         /// Called when a Follow event is received
         /// <para>Requires auth to see</para>
         /// </summary>
-        public event Action<Data> OnFollowReceived;
+        public event Action<Data>? OnFollowReceived;
 
         /// <summary>
         /// Called when a KoFiTip event is received
         /// </summary>
-        public event Action<Data> OnTipReceived;
+        public event Action<Data>? OnTipReceived;
 
         /// <summary>
         /// Called when a KoFiSubscription event is received
         /// </summary>
-        public event Action<Data> OnSubscriptionReceived;
+        public event Action<Data>? OnSubscriptionReceived;
 
         /// <summary>
         /// Called when a KoFiShop event is received
         /// </summary>
-        public event Action<Data> OnShopReceived;
+        public event Action<Data>? OnShopReceived;
 
         /// <summary>
         /// Called when a RaidStart event is received
         /// </summary>
-        public event Action<Data> OnRaidStarted;
+        public event Action<Data>? OnRaidStarted;
 
         /// <summary>
         /// Called when a RaidCanceled event is received
         /// </summary>
-        public event Action<Data> OnRaidCancelled;
+        public event Action<Data>? OnRaidCancelled;
 
         /// <summary>
         /// Called when a Raid event is received
         /// <para>Will fire when not authed as streamer or moderator but will not show data</para>
         /// </summary>
-        public event Action<Data> OnRaidReceived;
+        public event Action<Data>? OnRaidReceived;
 
         /// <summary>
         /// Called when a Shoutout event is received
         /// </summary>
-        public event Action<Data> OnShoutoutReceived;
+        public event Action<Data>? OnShoutoutReceived;
 
         /// <summary>
         /// Called when a ClearChat event is received
         /// </summary>
-        public event Action<Data> OnClearChatReceived;
+        public event Action<Data>? OnClearChatReceived;
 
         /// <summary>
         /// Called when a SystemMessage event is received
         /// </summary>
-        public event Action<Data> OnSystemMessageReceived;
+        public event Action<Data>? OnSystemMessageReceived;
 
         /// <summary>
         /// Called when an event is received that doesnt fit any event model
         /// </summary>
-        public event Action<Data> OnUnhandledReceived;
+        public event Action<Data>? OnUnhandledReceived;
         #endregion
 
         #region Public Methods
         /// <summary>
-        /// EventSubClient using SSEClient to connect to chat endpoint (read only)
+        /// EventSubClient using SSEClient to connect to chat endpoint (read only)<br/>
+        /// Use ApiClient.GetTokenBearerAsync Channel for <paramref name="channelName"/> (username).
         /// </summary>
         /// <param name="channelName">Channel to connect with</param>
         /// <param name="botToken">Your bots token</param>
@@ -154,8 +155,6 @@ namespace AltStreamLib.EventSub
                 Logger.Singleton?.Log(LogLevel.Error, ex.Message, ex);
                 throw ex;
             }
-
-            ChannelName = channelName;
 
             if (HttpManager.Singleton is null)
             {
@@ -171,7 +170,9 @@ namespace AltStreamLib.EventSub
                 throw ex;
             }
 
-            _sseClient = new SseClient("v2/chat/stream", $"channel={channelName}", HttpManager.Singleton.Client, TimeSpan.FromSeconds(45));
+            ChannelName = channelName;
+
+            _sseClient = new SseClient("v2/chat/stream", $"channel={ChannelName}", HttpManager.Singleton.Client, TimeSpan.FromSeconds(45));
 
             SubscribeSseClientEvents();
         }

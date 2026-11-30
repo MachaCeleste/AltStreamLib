@@ -47,6 +47,17 @@ namespace AltStreamLib.Api
 
         #region GET
         /// <summary>
+        /// Get <see cref="BearerResponse"/> for given <paramref name="botToken"/>.
+        /// </summary>
+        /// <param name="botToken"></param>
+        /// <returns><see cref="BearerResponse"/> or null</returns>
+        public async Task<BearerResponse?> GetTokenBearerAsync(string botToken)
+        {
+            if (HttpManager.Singleton is null) return null;
+            return await HttpManager.Singleton.SendGetRequestAsync<BearerResponse>($"v2/auth/bot-token?token={botToken}");
+        }
+
+        /// <summary>
         /// Get <see cref="ChannelResponse"/> for given <paramref name="channelName"/>.
         /// </summary>
         /// <param name="channelName"></param>
