@@ -631,7 +631,7 @@ namespace AltStreamLib.Api
         /// <param name="channelId"></param>
         /// <param name="action"></param>
         /// <returns><see cref="RequestResponse"/> or null</returns>
-        public async Task<RequestResponse?> FulfillAllRedemptionsAsync(string channelId, string action)
+        public async Task<RequestResponse?> FulfillAllRedemptionsAsync(string channelId)
         {
             if (HttpManager.Singleton is not null)
             {
