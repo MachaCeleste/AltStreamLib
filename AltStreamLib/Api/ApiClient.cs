@@ -47,10 +47,10 @@ namespace AltStreamLib.Api
 
         #region GET
         /// <summary>
-        /// Get <see cref="BearerResponse"/> for given <paramref name="botToken"/>.
+        /// Get <see cref="Bearer"/> for given <paramref name="botToken"/>.
         /// </summary>
         /// <param name="botToken"></param>
-        /// <returns><see cref="BearerResponse"/> or null</returns>
+        /// <returns><see cref="Bearer"/> or null</returns>
         public async Task<Bearer?> GetTokenBearerAsync(string botToken)
         {
             if (HttpManager.Singleton is not null)
@@ -620,6 +620,23 @@ namespace AltStreamLib.Api
             {
                 var rewardState = new RewardFulfillmentRequest(redemptionId, channelName, state.ToString().ToLower());
                 return await HttpManager.Singleton.SendPatchRequestAsync<RewardFulfillmentRequest, RequestResponse>("v2/rewards/redemptions", rewardState);
+            }
+            return null;
+        }
+
+        /// <summary>
+        /// Fulfill all redemptions in queue.
+        /// <para>Requires Auth</para>
+        /// </summary>
+        /// <param name="channelId"></param>
+        /// <param name="action"></param>
+        /// <returns><see cref="RequestResponse"/> or null</returns>
+        public async Task<RequestResponse?> FulfillAllRedemptionsAsync(string channelId, string action)
+        {
+            if (HttpManager.Singleton is not null)
+            {
+                var redemptionAction = new RedemptionsAction(channelId, "fulfill_all");
+                return await HttpManager.Singleton.SendPatchRequestAsync<RedemptionsAction, RequestResponse>("rewards/redemptions", redemptionAction);
             }
             return null;
         }
