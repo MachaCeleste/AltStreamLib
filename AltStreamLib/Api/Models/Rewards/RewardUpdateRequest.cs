@@ -30,7 +30,7 @@ namespace AltStreamLib.Api.Models.Rewards
         [JsonProperty("isHighlight")]
         public bool IsHighlight { get; set; }
     
-        [JsonProperty("requiresUserInput")]
+        [JsonProperty("requireUserInput")]
         public bool RequiresUserInput { get; set; }
     
         [JsonProperty("cooldownSeconds")]
@@ -74,7 +74,7 @@ namespace AltStreamLib.Api.Models.Rewards
         [property: JsonPropertyName("cost")] int Cost,
         [property: JsonPropertyName("enabled")] bool Enabled,
         [property: JsonPropertyName("isHighlight")] bool IsHighlight,
-        [property: JsonPropertyName("requiresUserInput")] bool RequiresUserInput,
+        [property: JsonPropertyName("requireUserInput")] bool RequiresUserInput,
         [property: JsonPropertyName("cooldownSeconds")] int? CooldownSeconds,
         [property: JsonPropertyName("globalCooldownSeconds")] int? GlobalCooldownSeconds,
         [property: JsonPropertyName("maxPerStream")] int? MaxPerStream,
