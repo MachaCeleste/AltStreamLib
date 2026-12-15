@@ -571,6 +571,22 @@ namespace AltStreamLib.Api
             }
             return false;
         }
+
+        /// <summary>
+        /// Change the stream <paramref name="tags"/>.
+        /// <para>Requires Auth and Stream Key</para>
+        /// </summary>
+        /// <param name="tags"></param>
+        /// <returns>False if unsuccessful</returns>
+        public async Task<bool> ChangeStreamTagsAsync(List<string> tags)
+        {
+            if (_streamKey is not null && _streamKey.HasStreamKey is true && HttpManager.Singleton is not null)
+            {
+                var tagsPayload = new UpdateTagsRequest(_streamKey.StreamKey, tags, Session.User.Username);
+                return await HttpManager.Singleton.SendPostRequestAsync<UpdateTagsRequest>("live/tags", tagsPayload);
+            }
+            return false;
+        }
         #endregion
 
         #region PATCH
